@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Improvement Plan</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeece6;
+      --text-primary: #1a1a18;
+      --text-secondary: #5f5e5a;
+      --text-tertiary: #888780;
+      --border: rgba(0,0,0,0.12);
+      --border-hover: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1e1e1c;
+        --bg-secondary: #282825;
+        --bg-tertiary: #313130;
+        --text-primary: #f0ede6;
+        --text-secondary: #a8a69f;
+        --text-tertiary: #6e6d68;
+        --border: rgba(255,255,255,0.1);
+        --border-hover: rgba(255,255,255,0.2);
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat strong {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .task-card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .task-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .task-header:hover {
+      background: var(--bg-secondary);
+    }
+
+    .week-badge {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 500;
+      gap: 2px;
+    }
+
+    .week-badge i { font-size: 20px; }
+
+    .badge-day1 { background: #E6F1FB; color: #0C447C; }
+    .badge-w1   { background: #EAF3DE; color: #27500A; }
+    .badge-w2   { background: #FAEEDA; color: #633806; }
+    .badge-w3   { background: #FAECE7; color: #712B13; }
+    .badge-w34  { background: #FAECE7; color: #712B13; }
+    .badge-w4   { background: #EEEDFE; color: #3C3489; }
+
+    @media (prefers-color-scheme: dark) {
+      .badge-day1 { background: #0C2A44; color: #85B7EB; }
+      .badge-w1   { background: #173404; color: #97C459; }
+      .badge-w2   { background: #412402; color: #FAC775; }
+      .badge-w3   { background: #4A1B0C; color: #F0997B; }
+      .badge-w34  { background: #4A1B0C; color: #F0997B; }
+      .badge-w4   { background: #26215C; color: #AFA9EC; }
+    }
+
+    .task-meta { flex: 1; min-width: 0; }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .task-goal {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .task-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .s-todo       { background: #F1EFE8; color: #5F5E5A; }
+    .s-inprogress { background: #FAEEDA; color: #854F0B; }
+    .s-complete   { background: #EAF3DE; color: #3B6D11; }
+
+    @media (prefers-color-scheme: dark) {
+      .s-todo       { background: #2C2C2A; color: #B4B2A9; }
+      .s-inprogress { background: #412402; color: #FAC775; }
+      .s-complete   { background: #173404; color: #97C459; }
+    }
+
+    .chevron {
+      font-size: 16px;
+      color: var(--text-tertiary);
+      transition: transform 0.2s;
+    }
+
+    .chevron.open { transform: rotate(180deg); }
+
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.3s;
+      background: #B4B2A9;
+    }
+
+    .task-body {
+      display: none;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .task-body.open { display: block; }
+
+    .section {
+      padding: 1rem 1.25rem;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtask {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .subtask:last-child { border-bottom: none; }
+
+    .subtask-title {
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .subtask-time {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kpi-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      accent-color: #1D9E75;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="page-header">
+    <h1>Personal QA improvement plan</h1>
+    <p>Jun 16, 2026 – Jul 16, 2026 &nbsp;·&nbsp; Buffer until Jul 23, 2026</p>
+    <div class="stats-row">
+      <div class="stat"><i class="ti ti-circle-check" style="font-size:16px;color:#1D9E75"></i> <strong id="done-count">0</strong> tasks complete</div>
+      <div class="stat"><i class="ti ti-chart-bar" style="font-size:16px;color:#EF9F27"></i> <strong id="kpi-count">0 / 0</strong> KPIs done</div>
+    </div>
+  </div>
+  <div id="tasks"></div>
+</div>
+
+<script>
+const TASKS = [
+  {
+    id: 't0', week: 'Day 1', icon: 'ti-flag', badgeClass: 'badge-day1',
+    title: 'Alignment meeting',
+    goal: 'Conduct kickoff with R&D Manager, QA Team Lead, Assigned QA Engineer. Clarify expectations, communication flow, priorities, and ownership.',
+    subtasks: [
+      { title: 'Schedule and hold 4-person kickoff meeting (Menachem, Sarah, Yom-Tov)', time: 'Day 1' },
+      { title: 'Document action items, expectations, and communication flow', time: 'Day 1' },
+      { title: 'Confirm ownership and priorities with all participants', time: 'Day 1' },
+    ],
+    kpis: [
+      '4-person kickoff meeting completed',
+      'Action items documented',
+      'Expectations and communication flow documented',
+    ]
+  },
+  {
+    id: 't1', week: 'Week 1', icon: 'ti-book', badgeClass: 'badge-w1',
+    title: 'Project understanding',
+    goal: 'Study AMIT Lemida architecture, documentation, domain terminology, major services, and critical user flows. Document open questions.',
+    subtasks: [
+      { title: 'Review core project documentation and summarize findings', time: 'Days 2–5' },
+      { title: 'Map project architecture and identify main user flows', time: 'Days 3–5' },
+      { title: 'Collect and document knowledge gaps for follow-up', time: 'Days 4–5' },
+      { title: 'Continue assigned manual QA tasks in parallel', time: 'Week 1' },
+    ],
+    kpis: [
+      'Core documentation reviewed and summarized',
+      'Project architecture and main flows documented',
+      'Questions and knowledge gaps collected for follow-up',
+    ]
+  },
+  {
+    id: 't2', week: 'Week 2', icon: 'ti-users', badgeClass: 'badge-w2',
+    title: 'Team integration',
+    goal: 'Meet individually with each developer. Understand technical pain points, recurring production issues, and where QA can provide earlier feedback.',
+    subtasks: [
+      { title: 'Schedule and complete 1:1 meetings with all relevant developers', time: 'Days 6–10' },
+      { title: 'Document technical pain points and recurring production issues', time: 'Days 7–10' },
+      { title: 'Identify areas where QA can provide earlier feedback in the cycle', time: 'Days 9–10' },
+      { title: 'Continue regular manual QA responsibilities daily', time: 'Week 2' },
+    ],
+    kpis: [
+      'Meetings completed with all relevant developers',
+      'Pain points documented',
+      'Initial QA risk list created',
+      'Team communication improved through regular collaboration',
+    ]
+  },
+  {
+    id: 't3', week: 'Week 3', icon: 'ti-alert-triangle', badgeClass: 'badge-w3',
+    title: 'Risk analysis & automation planning',
+    goal: 'Build a risk-based QA matrix for critical business flows. Identify high-value automation candidates and create reusable test scenarios.',
+    subtasks: [
+      { title: 'Build risk-based QA matrix for critical business flows', time: 'Days 11–13' },
+      { title: 'Identify and prioritize top business flows by automation value', time: 'Days 12–14' },
+      { title: 'Create minimum 20 reusable manual test scenarios', time: 'Days 13–15' },
+      { title: 'Perform manual testing, regression, and bug verification in parallel', time: 'Week 3' },
+    ],
+    kpis: [
+      'Top business flows prioritized by risk',
+      'Test scenarios documented',
+      'Initial automation backlog created',
+      'Functional coverage defined for Authentication, Content, Delivery, Review, and Integrations',
+    ]
+  },
+  {
+    id: 't4', week: 'Week 3–4', icon: 'ti-settings', badgeClass: 'badge-w34',
+    title: 'Automation strategy',
+    goal: 'Define the full automation strategy: scope, priorities, test layers, Playwright/PyTest structure (POM), test tagging, data-testid conventions, and blockers.',
+    subtasks: [
+      { title: 'Review new platform architecture from a QA automation perspective', time: 'Days 12–15' },
+      { title: 'Identify top 10 candidate flows for future automation', time: 'Days 13–15' },
+      { title: 'Define automation scope, priorities (P1/P2/P3), and test layer distribution', time: 'Days 14–16' },
+      { title: 'Propose Playwright + PyTest project structure (POM)', time: 'Days 15–17' },
+      { title: 'Define test tagging strategy (@smoke, @regression, etc.)', time: 'Day 16' },
+      { title: 'Propose data-testid UI selector convention for Development', time: 'Day 17' },
+      { title: 'Document automation blockers requiring Dev support', time: 'Days 17–18' },
+    ],
+    kpis: [
+      'Automation strategy document completed and reviewed',
+      'Top 10 automation candidate flows identified and prioritized',
+      'Initial Playwright/PyTest test architecture proposed',
+      'Test tag convention defined',
+      'data-testid convention proposed for Development',
+      'Automation prerequisites and blockers documented',
+      'Minimum 20 reusable manual scenarios prepared for future automation',
+    ]
+  },
+  {
+    id: 't5', week: 'Week 4', icon: 'ti-star', badgeClass: 'badge-w4',
+    title: 'Demonstrate ownership',
+    goal: 'Validate critical flows, present improvement report to management, collect feedback, and deliver the next-step QA & automation backlog.',
+    subtasks: [
+      { title: 'Continue daily QA execution and apply risk-based approach', time: 'Week 4' },
+      { title: 'Validate critical business flows and communicate high-priority issues', time: 'Days 19–21' },
+      { title: 'Prepare and share QA improvement report with management', time: 'Days 21–22' },
+      { title: 'Collect feedback from QA Lead and R&D Manager', time: 'Day 22' },
+      { title: 'Build and agree on next-step QA & automation backlog', time: 'Days 22–23' },
+    ],
+    kpis: [
+      'Critical flows validated',
+      'High-priority issues communicated promptly',
+      'QA improvement report shared with management',
+      'Feedback collected from QA Lead and R&D Manager',
+      'Next-step action plan agreed upon',
+    ]
+  }
+];
+
+function getProgressColor(pct) {
+  if (pct === 100) return '#1D9E75';
+  if (pct > 0)    return '#EF9F27';
+  return '#B4B2A9';
+}
+
+function statusFromPct(pct) {
+  if (pct === 100) return { label: 'Complete',    cls: 's-complete' };
+  if (pct > 0)     return { label: 'In progress', cls: 's-inprogress' };
+  return              { label: 'To do',         cls: 's-todo' };
+}
+
+function updateCard(task) {
+  const checked = task.kpis.filter((_, i) => {
+    const el = document.getElementById(`kpi-${task.id}-${i}`);
+    return el && el.checked;
+  }).length;
+  const pct = task.kpis.length ? Math.round(checked / task.kpis.length * 100) : 0;
+
+  document.getElementById(`fill-${task.id}`).style.width = pct + '%';
+  document.getElementById(`fill-${task.id}`).style.background = getProgressColor(pct);
+
+  const s = statusFromPct(pct);
+  const pill = document.getElementById(`status-${task.id}`);
+  pill.textContent = s.label;
+  pill.className = 'status-pill ' + s.cls;
+
+  updateGlobals();
+  saveState();
+}
+
+function updateGlobals() {
+  let done = 0, kpiDone = 0, kpiTotal = 0;
+  TASKS.forEach(t => {
+    kpiTotal += t.kpis.length;
+    const checked = t.kpis.filter((_, i) => {
+      const el = document.getElementById(`kpi-${t.id}-${i}`);
+      return el && el.checked;
+    }).length;
+    kpiDone += checked;
+    if (checked === t.kpis.length) done++;
+  });
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('kpi-count').textContent = kpiDone + ' / ' + kpiTotal;
+}
+
+function toggleCard(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+function saveState() {
+  const state = {};
+  TASKS.forEach(t => {
+    state[t.id] = t.kpis.map((_, i) => {
+      const el = document.getElementById(`kpi-${t.id}-${i}`);
+      return el ? el.checked : false;
+    });
+  });
+  try { localStorage.setItem('qa-plan-state', JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('qa-plan-state');
+    if (!raw) return {};
+    return JSON.parse(raw);
+  } catch(e) { return {}; }
+}
+
+function buildCard(t) {
+  const div = document.createElement('div');
+  div.className = 'task-card';
+  div.innerHTML = `
+    <div class="task-header" onclick="toggleCard('${t.id}')">
+      <div class="week-badge ${t.badgeClass}">
+        <i class="ti ${t.icon}" aria-hidden="true"></i>
+        <span>${t.week}</span>
+      </div>
+      <div class="task-meta">
+        <div class="task-title">${t.title}</div>
+        <div class="task-goal">${t.goal}</div>
+      </div>
+      <div class="task-right">
+        <span class="status-pill s-todo" id="status-${t.id}">To do</span>
+        <i class="ti ti-chevron-down chevron" id="chev-${t.id}" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="fill-${t.id}" style="width:0%"></div></div>
+    <div class="task-body" id="body-${t.id}">
+      <div class="section">
+        <div class="section-label"><i class="ti ti-list-check" aria-hidden="true"></i> Activities</div>
+        ${t.subtasks.map(s => `
+          <div class="subtask">
+            <div>
+              <div class="subtask-title">${s.title}</div>
+              <div class="subtask-time"><i class="ti ti-clock" style="font-size:11px" aria-hidden="true"></i> ${s.time}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="section">
+        <div class="section-label"><i class="ti ti-chart-bar" aria-hidden="true"></i> Success criteria (KPIs)</div>
+        ${t.kpis.map((k, i) => `
+          <div class="kpi-item">
+            <input type="checkbox" id="kpi-${t.id}-${i}" onchange="updateCard(TASKS.find(x=>x.id==='${t.id}'))">
+            <label class="kpi-label" for="kpi-${t.id}-${i}">${k}</label>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+const container = document.getElementById('tasks');
+const saved = loadState();
+
+TASKS.forEach(t => {
+  container.appendChild(buildCard(t));
+  if (saved[t.id]) {
+    saved[t.id].forEach((checked, i) => {
+      if (checked) {
+        const el = document.getElementById(`kpi-${t.id}-${i}`);
+        if (el) el.checked = true;
+      }
+    });
+    updateCard(t);
+  }
+});
+
+updateGlobals();
+</script>
+</body>
+</html>
